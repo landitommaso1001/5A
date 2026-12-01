@@ -52,15 +52,16 @@
   </div>
 
   <script>
+    // Unicode escape sequences prevent file-encoding corruption on GitHub/Render
     const randomExtras = [
-      "😊 ",
-      "☀️ ",
-      "😄 ",
-      "☕ ",
-      "👋 ",
-      "😎 ",
-      "🌞 ",
-      "✨ ",
+      "\uD83D\uDE0A ", // 😊
+      "\u2600\uFE0F ", // ☀️
+      "\uD83D\uDE04 ", // 😄
+      "\u2615 ",       // ☕
+      "\uD83D\uDC4B ", // 👋
+      "\uD83D\uDE0E ", // 😎
+      "\uD83C\uDF1E ", // 🌞
+      "\u2728 ",       // ✨
       ":) ",
       ":-D "
     ];
@@ -73,7 +74,6 @@
         message += pick;
       }
 
-      // Uses wa.me/ so desktop browsers show the "Web vs App" choice, and phones open the app directly
       const url = new URL("https://wa.me");
       url.searchParams.set("text", message);
 
