@@ -1,17 +1,14 @@
-  <!-- Loads your dedicated randomPic.js file -->
-  <script src="randomPic.js"></script>
+  <!-- ?v=3 forces your phone to load the fresh file instead of old cache -->
+  <script src="randomPic.js?v=3"></script>
 
   <script>
-    function openWhatsApp(message) {
-      const url = new URL("https://api.whatsapp.com/send");
-      if (message) {
-        url.searchParams.set("text", message);
-      }
-      window.open(url.toString(), "_blank");
+    function openWhatsAppRaw(encodedText) {
+      // window.location.href opens WhatsApp directly without a blank browser tab
+      window.location.href = "https://whatsapp.com" + encodedText;
     }
 
     function sendPlain() {
-      openWhatsApp("Buongiorno ");
+      openWhatsAppRaw("Buongiorno%20");
     }
 
     async function sendRandom() {
@@ -21,9 +18,9 @@
 
       const pick = RandomPic[Math.floor(Math.random() * RandomPic.length)];
 
-      // Case 1: Emoji -> uses ://whatsapp.com
+      // Case 1: Emoji -> builds exact "https://whatsapp.comBuongiorno%20%F0%9F%91%8B%20"
       if (pick.type === "emoji") {
-        openWhatsApp("Buongiorno " + pick.value);
+        openWhatsAppRaw("Buongiorno%20" + pick.code + "%20");
         return;
       }
 
@@ -35,17 +32,15 @@
           const filename = pick.src.split("/").pop();
           const file = new File([blob], filename, { type: blob.type });
 
-          // Mobile: shares real image file + "Buongiorno " directly via phone Share Sheet
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
               text: "Buongiorno "
             });
           } else {
-            // PC: copies "Buongiorno ", opens the image, and opens api.whatsapp.com/send
             await navigator.clipboard.writeText("Buongiorno ");
             window.open(pick.src, "_blank");
-            openWhatsApp("");
+            window.location.href = "https://whatsapp.com";
           }
         } catch (err) {
           sendPlain();

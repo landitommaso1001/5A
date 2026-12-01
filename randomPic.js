@@ -1,13 +1,14 @@
 const RandomPic = [
-  // Emojis (automatically encoded as %F0%9F... by URLSearchParams)
-  { type: "emoji", value: "\uD83D\uDC4B " }, // 👋
-  { type: "emoji", value: "\uD83D\uDE0A " }, // 😊
-  { type: "emoji", value: "\u2600\uFE0F " }, // ☀️
-  { type: "emoji", value: "\u2615 " },       // ☕
-  { type: "emoji", value: "\uD83D\uDE0E " }, // 😎
+  // Pre-encoded UTF-8 emojis (exact format from your working link)
+  { type: "emoji", code: "%F0%9F%91%8B" }, // 👋
+  { type: "emoji", code: "%F0%9F%98%8A" }, // 😊
+  { type: "emoji", code: "%E2%98%80%EF%B8%8F" }, // ☀️
+  { type: "emoji", code: "%E2%98%95" }, // ☕
+  { type: "emoji", code: "%F0%9F%98%8E" }, // 😎
+  { type: "emoji", code: "%F0%9F%8C%9E" }, // 🌞
 
   // Your custom images in the images/ folder
-  // { type: "image", src: "images/buongiorno-5a.png" },
-  // { type: "image", src: "images/sole-emoji.png" },
-  // { type: "image", src: "images/caffe-emoji.png" }
+  { type: "image", src: "images/Boops.jpg" },
+  { type: "image", src: "images/Para.jpg" },
+  { type: "image", src: "images/Vaso.jpg" }
 ];
