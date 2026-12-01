@@ -1,50 +1,86 @@
-  <!-- ?v=3 forces your phone to load the fresh file instead of old cache -->
-  <script src="randomPic.js?v=3"></script>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buongiorno 5A</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f0f2f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+    }
+    .card {
+      background: #ffffff;
+      padding: 32px 24px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 360px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 24px; color: #111b21; }
+    p { margin: 0 0 24px 0; font-size: 15px; color: #667781; }
+    .btn {
+      display: block;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-green { background-color: #25D366; color: #ffffff; }
+    .btn-gray { background-color: #e9edef; color: #111b21; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Buongiorno!</h1>
+    <p>Pronto per il gruppo della 5A?</p>
 
+    <a class="btn btn-green" href="https://whatsapp.com">
+      Solo "Buongiorno "
+    </a>
+
+    <a id="randomBtn" class="btn btn-gray" href="https://whatsapp.com%F0%9F%91%8B%20">
+      "Buongiorno " + Random Pic
+    </a>
+  </div>
+
+  <script src="randomPic.js"></script>
   <script>
-    function openWhatsAppRaw(encodedText) {
-      // window.location.href opens WhatsApp directly without a blank browser tab
-      window.location.href = "https://whatsapp.com" + encodedText;
-    }
-
-    function sendPlain() {
-      openWhatsAppRaw("Buongiorno%20");
-    }
-
-    async function sendRandom() {
-      if (typeof RandomPic === "undefined" || RandomPic.length === 0) {
-        return sendPlain();
-      }
-
+    if (typeof RandomPic !== "undefined" && RandomPic.length > 0) {
       const pick = RandomPic[Math.floor(Math.random() * RandomPic.length)];
+      const btn = document.getElementById("randomBtn");
 
-      // Case 1: Emoji -> builds exact "https://whatsapp.comBuongiorno%20%F0%9F%91%8B%20"
-      if (pick.type === "emoji") {
-        openWhatsAppRaw("Buongiorno%20" + pick.code + "%20");
-        return;
-      }
-
-      // Case 2: Image file from your images/ folder
-      if (pick.type === "image") {
-        try {
-          const response = await fetch(pick.src);
-          const blob = await response.blob();
-          const filename = pick.src.split("/").pop();
-          const file = new File([blob], filename, { type: blob.type });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              text: "Buongiorno "
-            });
-          } else {
-            await navigator.clipboard.writeText("Buongiorno ");
-            window.open(pick.src, "_blank");
+      if (pick.type === "emoji" && pick.code) {
+        btn.href = "https://whatsapp.com" + pick.code + "%20";
+      } else if (pick.type === "image" && pick.src) {
+        btn.onclick = async function(e) {
+          e.preventDefault();
+          try {
+            const res = await fetch(pick.src);
+            const blob = await res.blob();
+            const file = new File([blob], pick.src.split("/").pop(), { type: blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], text: "Buongiorno " });
+            } else {
+              await navigator.clipboard.writeText("Buongiorno ");
+              window.open(pick.src, "_blank");
+              window.location.href = "https://whatsapp.com";
+            }
+          } catch (err) {
             window.location.href = "https://whatsapp.com";
           }
-        } catch (err) {
-          sendPlain();
-        }
+        };
       }
     }
   </script>
+</body>
+</html>
