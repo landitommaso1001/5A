@@ -89,15 +89,13 @@
       }
     });
 
-    function openWhatsApp(textMessage, hasEmoji) {
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      let baseUrl = "https://wa.me";
-
-      if (isMobile) {
-        baseUrl = "https://whatsapp.com";
-      } else if (hasEmoji) {
-        baseUrl = "https://whatsapp.com";
-      }
+    function openWhatsApp(textMessage) {
+      // Only iPhone and Android phones use ://whatsapp.com;
+      // PC, Mac, and iPad go directly to ://whatsapp.com so they NEVER see the Download page
+      const isPhone = /iPhone|Android/i.test(navigator.userAgent);
+      const baseUrl = isPhone
+        ? "https://://whatsapp.com"
+        : "https://://whatsapp.com";
 
       const url = new URL(baseUrl);
       url.searchParams.set("text", textMessage);
