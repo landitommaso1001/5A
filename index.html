@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buongiorno 5A</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#25D366">
   <style>
     body {
       margin: 0;
@@ -24,15 +27,19 @@
       width: 100%;
       max-width: 360px;
     }
+    img.logo { width: 88px; height: 88px; border-radius: 20px; margin-bottom: 16px; object-fit: cover; }
     h1 { margin: 0 0 8px 0; font-size: 24px; color: #111b21; }
     p { margin: 0 0 24px 0; font-size: 15px; color: #667781; }
     .btn {
       display: block;
+      width: 100%;
       padding: 16px;
       margin-bottom: 12px;
+      border: none;
       border-radius: 12px;
       font-size: 17px;
       font-weight: 600;
+      cursor: pointer;
       text-decoration: none;
     }
     .btn-green { background-color: #25D366; color: #ffffff; }
@@ -41,44 +48,104 @@
 </head>
 <body>
   <div class="card">
+    <img src="icon.png" alt="Buongiorno 5A" class="logo" onerror="this.style.display='none'">
     <h1>Buongiorno!</h1>
     <p>Pronto per il gruppo della 5A?</p>
 
-    <a class="btn btn-green" href="https://whatsapp.com">
+    <button class="btn btn-green" onclick="sendPlain()">
       Solo "Buongiorno "
-    </a>
+    </button>
 
-    <a id="randomBtn" class="btn btn-gray" href="https://whatsapp.com%F0%9F%91%8B%20">
+    <button class="btn btn-gray" onclick="handleRandomClick()">
       "Buongiorno " + Random Pic
-    </a>
+    </button>
   </div>
 
-  <script src="randomPic.js"></script>
+  <script src="randomPic.js?v=7"></script>
   <script>
-    if (typeof RandomPic !== "undefined" && RandomPic.length > 0) {
-      const pick = RandomPic[Math.floor(Math.random() * RandomPic.length)];
-      const btn = document.getElementById("randomBtn");
+    let lastIndex = -1;
+    const preloadedFiles = {};
 
-      if (pick.type === "emoji" && pick.code) {
-        btn.href = "https://whatsapp.com" + pick.code + "%20";
-      } else if (pick.type === "image" && pick.src) {
-        btn.onclick = async function(e) {
-          e.preventDefault();
+    if (typeof RandomPic !== "undefined") {
+      RandomPic.forEach(async (item) => {
+        if (item.type === "image" && item.src) {
           try {
-            const res = await fetch(pick.src);
+            const res = await fetch(item.src);
             const blob = await res.blob();
-            const file = new File([blob], pick.src.split("/").pop(), { type: blob.type });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], text: "Buongiorno " });
-            } else {
-              await navigator.clipboard.writeText("Buongiorno ");
-              window.open(pick.src, "_blank");
-              window.location.href = "https://whatsapp.com";
-            }
+            const filename = item.src.split("/").pop();
+            preloadedFiles[item.src] = new File([blob], filename, { type: blob.type });
+          } catch (e) {}
+        }
+      });
+    }
+
+    function getFreshRandomItem() {
+      if (typeof RandomPic === "undefined" || RandomPic.length === 0) return null;
+      if (RandomPic.length === 1) return RandomPic[0];
+
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * RandomPic.length);
+      } while (idx === lastIndex);
+
+      lastIndex = idx;
+      return RandomPic[idx];
+    }
+
+    function openWhatsApp(textMessage, hasEmoji) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      let baseUrl;
+
+      if (isMobile) {
+        // Mobile phones open the WhatsApp app cleanly with ://whatsapp.com
+        baseUrl = "https://://whatsapp.com";
+      } else if (hasEmoji) {
+        // Desktop PC with emoji uses ://whatsapp.com so emojis never corrupt
+        baseUrl = "https://://whatsapp.com";
+      } else {
+        // Desktop PC plain text uses wa.me so you get the "Web vs App" choice
+        baseUrl = "https://wa.me";
+      }
+
+      const url = new URL(baseUrl);
+      url.searchParams.set("text", textMessage);
+      window.location.href = url.toString();
+    }
+
+    function sendPlain() {
+      openWhatsApp("Buongiorno ", false);
+    }
+
+    async function handleRandomClick() {
+      const pick = getFreshRandomItem();
+      if (!pick) {
+        sendPlain();
+        return;
+      }
+
+      // Case 1: Emoji
+      if (pick.type === "emoji" && pick.code) {
+        const emoji = decodeURIComponent(pick.code);
+        openWhatsApp("Buongiorno " + emoji + " ", true);
+        return;
+      }
+
+      // Case 2: Image (if you uncomment images in randomPic.js later)
+      if (pick.type === "image" && pick.src) {
+        const file = preloadedFiles[pick.src];
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], text: "Buongiorno " });
+            return;
           } catch (err) {
-            window.location.href = "https://whatsapp.com";
+            return;
           }
-        };
+        }
+        try {
+          await navigator.clipboard.writeText("Buongiorno ");
+        } catch (e) {}
+        window.open(pick.src, "_blank");
+        window.location.href = "https://wa.me";
       }
     }
   </script>
