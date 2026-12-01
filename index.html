@@ -43,7 +43,7 @@
     </button>
 
     <button class="btn btn-random" onclick="sendWhatsApp(true)">
-      🎲 "Buongiorno " + Sorpresa
+      😊 "Buongiorno " + Emoticon
     </button>
 
     <p class="hint">
@@ -52,18 +52,22 @@
   </div>
 
   <script>
-    // Edit this list anytime to add inside jokes or nostalgic prompts!
+    // Simple happy emoticons and emojis (each ends with a space so you can keep typing)
     const randomExtras = [
-      "ragazzi, chi porta il caffè oggi? ☕ ",
-      "vecchie glorie! Come va la schiena stamattina? 🦴 ",
-      "a tutti! Ma quanto tempo è passato dai banchi di scuola?! 🎒 ",
-      "classe! Qualcuno ha voglia di lavorare oggi? Io zero. 😴 ",
-      "amicici, oggi mi sento carico come ai tempi della gita scolastica! 🚌 ",
-      "a chi è già sveglio e a chi dorme ancora in piedi! 🧟‍♂️ "
+      "😊 ",
+      "☀️ ",
+      "😄 ",
+      "☕ ",
+      "👋 ",
+      "😎 ",
+      "🌞 ",
+      "✨ ",
+      ":) ",
+      ":-D "
     ];
 
     function sendWhatsApp(withRandom) {
-      let message = "Buongiorno ";
+      let message = "Buongiorno! ";
       
       if (withRandom) {
         const pick = randomExtras[Math.floor(Math.random() * randomExtras.length)];
