@@ -40,7 +40,6 @@
       font-size: 17px;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
     }
     .btn-green { background-color: #25D366; color: #ffffff; }
     .btn-gray { background-color: #e9edef; color: #111b21; }
@@ -52,59 +51,52 @@
     <h1>Buongiorno!</h1>
     <p>Pronto per il gruppo della 5A?</p>
 
-    <button class="btn btn-green" onclick="sendPlain()">
+    <button type="button" class="btn btn-green" onclick="sendPlain()">
       Solo "Buongiorno "
     </button>
 
-    <button class="btn btn-gray" onclick="handleRandomClick()">
+    <button type="button" class="btn btn-gray" onclick="handleRandomClick()">
       "Buongiorno " + Random Pic
     </button>
   </div>
 
-  <script src="randomPic.js?v=7"></script>
+  <script src="randomPic.js?v=8"></script>
   <script>
+    const FALLBACK_LIST = [
+      { type: "emoji", code: "%F0%9F%91%8B" },
+      { type: "emoji", code: "%F0%9F%98%8A" },
+      { type: "emoji", code: "%E2%98%80%EF%B8%8F" },
+      { type: "emoji", code: "%E2%98%95" },
+      { type: "emoji", code: "%F0%9F%98%8E" },
+      { type: "emoji", code: "%F0%9F%8C%9E" }
+    ];
+
+    const activeList = (typeof RandomPic !== "undefined" && Array.isArray(RandomPic) && RandomPic.length > 0)
+      ? RandomPic
+      : FALLBACK_LIST;
+
     let lastIndex = -1;
     const preloadedFiles = {};
 
-    if (typeof RandomPic !== "undefined") {
-      RandomPic.forEach(async (item) => {
-        if (item.type === "image" && item.src) {
-          try {
-            const res = await fetch(item.src);
-            const blob = await res.blob();
-            const filename = item.src.split("/").pop();
-            preloadedFiles[item.src] = new File([blob], filename, { type: blob.type });
-          } catch (e) {}
-        }
-      });
-    }
-
-    function getFreshRandomItem() {
-      if (typeof RandomPic === "undefined" || RandomPic.length === 0) return null;
-      if (RandomPic.length === 1) return RandomPic[0];
-
-      let idx;
-      do {
-        idx = Math.floor(Math.random() * RandomPic.length);
-      } while (idx === lastIndex);
-
-      lastIndex = idx;
-      return RandomPic[idx];
-    }
+    activeList.forEach(async (item) => {
+      if (item && item.type === "image" && item.src) {
+        try {
+          const res = await fetch(item.src);
+          const blob = await res.blob();
+          const filename = item.src.split("/").pop();
+          preloadedFiles[item.src] = new File([blob], filename, { type: blob.type });
+        } catch (e) {}
+      }
+    });
 
     function openWhatsApp(textMessage, hasEmoji) {
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      let baseUrl;
+      let baseUrl = "https://wa.me";
 
       if (isMobile) {
-        // Mobile phones open the WhatsApp app cleanly with ://whatsapp.com
-        baseUrl = "https://://whatsapp.com";
+        baseUrl = "https://whatsapp.com";
       } else if (hasEmoji) {
-        // Desktop PC with emoji uses ://whatsapp.com so emojis never corrupt
-        baseUrl = "https://://whatsapp.com";
-      } else {
-        // Desktop PC plain text uses wa.me so you get the "Web vs App" choice
-        baseUrl = "https://wa.me";
+        baseUrl = "https://whatsapp.com";
       }
 
       const url = new URL(baseUrl);
@@ -117,35 +109,39 @@
     }
 
     async function handleRandomClick() {
-      const pick = getFreshRandomItem();
-      if (!pick) {
-        sendPlain();
-        return;
-      }
+      try {
+        let idx = 0;
+        if (activeList.length > 1) {
+          do {
+            idx = Math.floor(Math.random() * activeList.length);
+          } while (idx === lastIndex);
+        }
+        lastIndex = idx;
+        const pick = activeList[idx];
 
-      // Case 1: Emoji
-      if (pick.type === "emoji" && pick.code) {
-        const emoji = decodeURIComponent(pick.code);
-        openWhatsApp("Buongiorno " + emoji + " ", true);
-        return;
-      }
+        if (pick && pick.type === "emoji" && pick.code) {
+          const emoji = decodeURIComponent(pick.code);
+          openWhatsApp("Buongiorno " + emoji + " ", true);
+          return;
+        }
 
-      // Case 2: Image (if you uncomment images in randomPic.js later)
-      if (pick.type === "image" && pick.src) {
-        const file = preloadedFiles[pick.src];
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
+        if (pick && pick.type === "image" && pick.src) {
+          const file = preloadedFiles[pick.src];
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], text: "Buongiorno " });
             return;
-          } catch (err) {
-            return;
           }
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText("Buongiorno ").catch(() => {});
+          }
+          window.open(pick.src, "_blank");
+          window.location.href = "https://wa.me";
+          return;
         }
-        try {
-          await navigator.clipboard.writeText("Buongiorno ");
-        } catch (e) {}
-        window.open(pick.src, "_blank");
-        window.location.href = "https://wa.me";
+
+        sendPlain();
+      } catch (err) {
+        sendPlain();
       }
     }
   </script>
