@@ -1,12 +1,13 @@
-// randomPic.js — Edit this file anytime to add new emojis or images!
 const RandomPic = [
-  // Emojis (Unicode escape sequences so they never corrupt)
+  // Emojis (automatically encoded as %F0%9F... by URLSearchParams)
+  { type: "emoji", value: "\uD83D\uDC4B " }, // 👋
   { type: "emoji", value: "\uD83D\uDE0A " }, // 😊
   { type: "emoji", value: "\u2600\uFE0F " }, // ☀️
   { type: "emoji", value: "\u2615 " },       // ☕
   { type: "emoji", value: "\uD83D\uDE0E " }, // 😎
 
-  // Images stored in your "images/" folder
-  { type: "image", src: "images/caffe.jpg" },
-  { type: "image", src: "images/sole.png" }
+  // Your custom images in the images/ folder
+  // { type: "image", src: "images/buongiorno-5a.png" },
+  // { type: "image", src: "images/sole-emoji.png" },
+  // { type: "image", src: "images/caffe-emoji.png" }
 ];
