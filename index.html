@@ -60,7 +60,7 @@
     </button>
   </div>
 
-  <script src="randomPic.js?v=8"></script>
+  <script src="randomPic.js?v=9"></script>
   <script>
     const FALLBACK_LIST = [
       { type: "emoji", code: "%F0%9F%91%8B" },
@@ -78,7 +78,7 @@
     let lastIndex = -1;
     const preloadedFiles = {};
 
-    activeList.forEach(async (item) => {
+    activeList.forEach(async function(item) {
       if (item && item.type === "image" && item.src) {
         try {
           const res = await fetch(item.src);
@@ -90,12 +90,10 @@
     });
 
     function openWhatsApp(textMessage) {
-      // Only iPhone and Android phones use ://whatsapp.com;
-      // PC, Mac, and iPad go directly to ://whatsapp.com so they NEVER see the Download page
       const isPhone = /iPhone|Android/i.test(navigator.userAgent);
       const baseUrl = isPhone
-        ? "https://://whatsapp.com"
-        : "https://://whatsapp.com";
+        ? "https://whatsapp.com"
+        : "https://whatsapp.com";
 
       const url = new URL(baseUrl);
       url.searchParams.set("text", textMessage);
@@ -103,7 +101,7 @@
     }
 
     function sendPlain() {
-      openWhatsApp("Buongiorno ", false);
+      openWhatsApp("Buongiorno ");
     }
 
     async function handleRandomClick() {
@@ -119,7 +117,7 @@
 
         if (pick && pick.type === "emoji" && pick.code) {
           const emoji = decodeURIComponent(pick.code);
-          openWhatsApp("Buongiorno " + emoji + " ", true);
+          openWhatsApp("Buongiorno " + emoji + " ");
           return;
         }
 
@@ -130,10 +128,10 @@
             return;
           }
           if (navigator.clipboard) {
-            await navigator.clipboard.writeText("Buongiorno ").catch(() => {});
+            await navigator.clipboard.writeText("Buongiorno ").catch(function() {});
           }
           window.open(pick.src, "_blank");
-          window.location.href = "https://wa.me";
+          openWhatsApp("");
           return;
         }
 
