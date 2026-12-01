@@ -67,7 +67,7 @@
     ];
 
     function sendWhatsApp(withRandom) {
-      let message = "Buongiorno! ";
+      let message = "Buongiorno ";
       
       if (withRandom) {
         const pick = randomExtras[Math.floor(Math.random() * randomExtras.length)];
@@ -75,8 +75,9 @@
       }
 
       const encoded = encodeURIComponent(message);
-      window.location.href = `https://wa.me{encoded}`;
+      window.location.href = "https://wa.me" + encoded;
     }
+
   </script>
 </body>
 </html>
