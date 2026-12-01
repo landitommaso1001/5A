@@ -8,7 +8,7 @@ const RandomPic = [
   { type: "emoji", code: "%F0%9F%8C%9E" }, // 🌞
 
   // Your custom images in the images/ folder
-  { type: "image", src: "images/Boops.jpg" },
-  { type: "image", src: "images/Para.jpg" },
-  { type: "image", src: "images/Vaso.jpg" }
+  // { type: "image", src: "images/Boops.jpg" },
+  // { type: "image", src: "images/Para.jpg" },
+  // { type: "image", src: "images/Vaso.jpg" }
 ];
