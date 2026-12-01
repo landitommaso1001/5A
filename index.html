@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Buongiorno App</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#25D366">
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 24px; min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background-color: #f0f2f5; color: #111b21; text-align: center;
+    }
+    .card {
+      background: white; padding: 32px 24px; border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 380px;
+    }
+    img.logo { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 16px; object-fit: cover; }
+    h1 { font-size: 24px; margin: 0 0 8px 0; }
+    p.sub { color: #667781; font-size: 15px; margin: 0 0 24px 0; }
+    .btn {
+      display: block; width: 100%; padding: 16px; border: none; border-radius: 12px;
+      font-size: 17px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background-color: #25D366; color: white; }
+    .btn-random { background-color: #e9edef; color: #111b21; }
+    .hint { font-size: 12px; color: #8696a0; margin-top: 16px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="icon.png" alt="Buongiorno" class="logo" onerror="this.style.display='none'">
+    <h1>Buongiorno!</h1>
+    <p class="sub">Pronto per il gruppo della classe?</p>
+
+    <button class="btn btn-primary" onclick="sendWhatsApp(false)">
+      💬 Solo "Buongiorno "
+    </button>
+
+    <button class="btn btn-random" onclick="sendWhatsApp(true)">
+      🎲 "Buongiorno " + Sorpresa
+    </button>
+
+    <p class="hint">
+      Si aprirà WhatsApp: scegli il gruppo e completa la frase prima di inviare.
+    </p>
+  </div>
+
+  <script>
+    // Edit this list anytime to add inside jokes or nostalgic prompts!
+    const randomExtras = [
+      "ragazzi, chi porta il caffè oggi? ☕ ",
+      "vecchie glorie! Come va la schiena stamattina? 🦴 ",
+      "a tutti! Ma quanto tempo è passato dai banchi di scuola?! 🎒 ",
+      "classe! Qualcuno ha voglia di lavorare oggi? Io zero. 😴 ",
+      "amicici, oggi mi sento carico come ai tempi della gita scolastica! 🚌 ",
+      "a chi è già sveglio e a chi dorme ancora in piedi! 🧟‍♂️ "
+    ];
+
+    function sendWhatsApp(withRandom) {
+      let message = "Buongiorno ";
+      
+      if (withRandom) {
+        const pick = randomExtras[Math.floor(Math.random() * randomExtras.length)];
+        message += pick;
+      }
+
+      const encoded = encodeURIComponent(message);
+      window.location.href = `https://wa.me{encoded}`;
+    }
+  </script>
+</body>
+</html>
