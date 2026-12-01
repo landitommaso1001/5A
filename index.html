@@ -60,7 +60,7 @@
     </button>
   </div>
 
-  <script src="randomPic.js?v=9"></script>
+  <script src="randomPic.js?v=10"></script>
   <script>
     const FALLBACK_LIST = [
       { type: "emoji", code: "%F0%9F%91%8B" },
@@ -76,69 +76,29 @@
       : FALLBACK_LIST;
 
     let lastIndex = -1;
-    const preloadedFiles = {};
 
-    activeList.forEach(async function(item) {
-      if (item && item.type === "image" && item.src) {
-        try {
-          const res = await fetch(item.src);
-          const blob = await res.blob();
-          const filename = item.src.split("/").pop();
-          preloadedFiles[item.src] = new File([blob], filename, { type: blob.type });
-        } catch (e) {}
-      }
-    });
-
-    function openWhatsApp(textMessage) {
-      const isPhone = /iPhone|Android/i.test(navigator.userAgent);
-      const encoded = encodeURIComponent(textMessage);
-
-      if (isPhone) {
-        // Mobile phones: opens WhatsApp app cleanly via HTTPS
-        window.location.href = "https://whatsapp.com" + encoded;
-      } else {
-        // Desktop PC / Mac: opens your installed WhatsApp Desktop App directly (skips download page!)
-        window.location.href = "whatsapp://send?text=" + encoded;
-      }
+    function launchWhatsApp(encodedText) {
+      // Synchronous direct redirect: works on BOTH iPhone (Safari & Home Screen PWA) and PC!
+      window.location.href = "whatsapp://send?text=" + encodedText;
     }
 
     function sendPlain() {
-      openWhatsApp("Buongiorno ");
+      launchWhatsApp("Buongiorno%20");
     }
 
-    async function handleRandomClick() {
-      try {
-        let idx = 0;
-        if (activeList.length > 1) {
-          do {
-            idx = Math.floor(Math.random() * activeList.length);
-          } while (idx === lastIndex);
-        }
-        lastIndex = idx;
-        const pick = activeList[idx];
+    function handleRandomClick() {
+      let idx = 0;
+      if (activeList.length > 1) {
+        do {
+          idx = Math.floor(Math.random() * activeList.length);
+        } while (idx === lastIndex);
+      }
+      lastIndex = idx;
+      const pick = activeList[idx];
 
-        if (pick && pick.type === "emoji" && pick.code) {
-          const emoji = decodeURIComponent(pick.code);
-          openWhatsApp("Buongiorno " + emoji + " ");
-          return;
-        }
-
-        if (pick && pick.type === "image" && pick.src) {
-          const file = preloadedFiles[pick.src];
-          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], text: "Buongiorno " });
-            return;
-          }
-          if (navigator.clipboard) {
-            await navigator.clipboard.writeText("Buongiorno ").catch(function() {});
-          }
-          window.open(pick.src, "_blank");
-          openWhatsApp("");
-          return;
-        }
-
-        sendPlain();
-      } catch (err) {
+      if (pick && pick.type === "emoji" && pick.code) {
+        launchWhatsApp("Buongiorno%20" + pick.code + "%20");
+      } else {
         sendPlain();
       }
     }
