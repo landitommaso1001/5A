@@ -73,11 +73,11 @@
         message += pick;
       }
 
-      // Safely builds: https://whatsapp.com...
-      const url = new URL("https://whatsapp.com");
+      // Uses wa.me/ so desktop browsers show the "Web vs App" choice, and phones open the app directly
+      const url = new URL("https://wa.me");
       url.searchParams.set("text", message);
 
-      window.location.href = url.toString();
+      window.open(url.toString(), "_blank");
     }
   </script>
 </body>
