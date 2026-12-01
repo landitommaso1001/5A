@@ -77,6 +77,11 @@
       url.searchParams.set("text", message);
 
       window.open(url.toString(), "_blank");
+  
+        // Shows the exact generated URL on screen so you can verify it immediately
+      document.getElementById("debugBox").textContent = url.toString();
+
+      window.open(url.toString(), "_blank");
     }
   </script>
 </body>
