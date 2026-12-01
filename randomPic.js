@@ -1,5 +1,5 @@
-// sorprese.js — Edit this file anytime to add new emojis or images!
-const SORPRESE = [
+// randomPic.js — Edit this file anytime to add new emojis or images!
+const RandomPic = [
   // Emojis (Unicode escape sequences so they never corrupt)
   { type: "emoji", value: "\uD83D\uDE0A " }, // 😊
   { type: "emoji", value: "\u2600\uFE0F " }, // ☀️
