@@ -52,7 +52,6 @@
   </div>
 
   <script>
-    // Simple happy emoticons and emojis (each ends with a space so you can keep typing)
     const randomExtras = [
       "😊 ",
       "☀️ ",
@@ -67,17 +66,19 @@
     ];
 
     function sendWhatsApp(withRandom) {
-      let message = "/?text=Buongiorno ";
+      let message = "Buongiorno ";
       
       if (withRandom) {
         const pick = randomExtras[Math.floor(Math.random() * randomExtras.length)];
         message += pick;
       }
 
-      const encoded = encodeURIComponent(message);
-      window.location.href = "https://wa.me" + encoded;
-    }
+      // Safely builds: https://whatsapp.com...
+      const url = new URL("https://whatsapp.com");
+      url.searchParams.set("text", message);
 
+      window.location.href = url.toString();
+    }
   </script>
 </body>
 </html>
