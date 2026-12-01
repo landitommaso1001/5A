@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Buongiorno App</title>
+  <title>Buongiorno 5A</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <meta name="theme-color" content="#25D366">
@@ -18,7 +18,7 @@
       background: white; padding: 32px 24px; border-radius: 20px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 380px;
     }
-    img.logo { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 16px; object-fit: cover; }
+    img.logo { width: 88px; height: 88px; border-radius: 20px; margin-bottom: 16px; object-fit: cover; }
     h1 { font-size: 24px; margin: 0 0 8px 0; }
     p.sub { color: #667781; font-size: 15px; margin: 0 0 24px 0; }
     .btn {
@@ -34,16 +34,16 @@
 </head>
 <body>
   <div class="card">
-    <img src="icon.png" alt="Buongiorno" class="logo" onerror="this.style.display='none'">
+    <img src="icon.png" alt="Buongiorno 5A" class="logo" onerror="this.style.display='none'">
     <h1>Buongiorno!</h1>
-    <p class="sub">Pronto per il gruppo della classe?</p>
+    <p class="sub">Pronto per il gruppo della 5A?</p>
 
-    <button class="btn btn-primary" onclick="sendWhatsApp(false)">
+    <button class="btn btn-primary" onclick="sendPlain()">
       💬 Solo "Buongiorno "
     </button>
 
-    <button class="btn btn-random" onclick="sendWhatsApp(true)">
-      😊 "Buongiorno " + Emoticon
+    <button class="btn btn-random" onclick="sendRandom()">
+      🎲 "Buongiorno " + Random Pic
     </button>
 
     <p class="hint">
@@ -51,35 +51,63 @@
     </p>
   </div>
 
+  <!-- Loads your dedicated emojis & images list -->
+  <script src="randomPic.js"></script>
+
   <script>
-    const randomExtras = [
-      "\uD83D\uDE0A ", // 😊
-      "\u2600\uFE0F ", // ☀️
-      "\uD83D\uDE04 ", // 😄
-      "\u2615 ",       // ☕
-      "\uD83D\uDC4B ", // 👋
-      "\uD83D\uDE0E ", // 😎
-      "\uD83C\uDF1E ", // 🌞
-      "\u2728 "        // ✨
-    ];
-    
-    function sendWhatsApp(withRandom) {
-      let message = "Buongiorno ";
-      
-      if (withRandom) {
-        const pick = randomExtras[Math.floor(Math.random() * randomExtras.length)];
-        message += pick;
+    function openWhatsAppText(message) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const baseUrl = isMobile 
+        ? "https://whatsapp.com" 
+        : "https://whatsapp.com";
+
+      const url = new URL(baseUrl);
+      url.searchParams.set("text", message);
+      window.open(url.toString(), "_blank");
+    }
+
+    function sendPlain() {
+      openWhatsAppText("Buongiorno ");
+    }
+
+    async function sendRandom() {
+      if (typeof RandomPic === "undefined" || RandomPic.length === 0) {
+        return sendPlain();
       }
 
-      const url = new URL("https://wa.me");
-      url.searchParams.set("text", message);
+      const pick = RandomPic[Math.floor(Math.random() * RandomPic.length)];
 
-      window.open(url.toString(), "_blank");
-  
-        // Shows the exact generated URL on screen so you can verify it immediately
-      document.getElementById("debugBox").textContent = url.toString();
+      // Case 1: Random pick is an Emoji
+      if (pick.type === "emoji") {
+        openWhatsAppText("Buongiorno " + pick.value);
+        return;
+      }
 
-      window.open(url.toString(), "_blank");
+      // Case 2: Random pick is an Image file from your images/ folder
+      if (pick.type === "image") {
+        try {
+          const response = await fetch(pick.src);
+          const blob = await response.blob();
+          const filename = pick.src.split("/").pop();
+          const file = new File([blob], filename, { type: blob.type });
+
+          // Mobile: shares real image file + "Buongiorno " directly to WhatsApp
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              text: "Buongiorno "
+            });
+          } else {
+            // PC fallback: copies "Buongiorno " and opens the image in a new tab to copy/drag
+            await navigator.clipboard.writeText("Buongiorno ");
+            alert('Su PC: "Buongiorno " copiato! Copia l\'immagine che si apre e incollala su WhatsApp Web.');
+            window.open(pick.src, "_blank");
+          }
+        } catch (err) {
+          // Fallback if image fails to load
+          sendPlain();
+        }
+      }
     }
   </script>
 </body>
