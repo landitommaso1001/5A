@@ -5,7 +5,7 @@ const RandomPic = [
   { type: "emoji", code: "%E2%98%80%EF%B8%8F" }, // ☀️
   { type: "emoji", code: "%E2%98%95" }, // ☕
   { type: "emoji", code: "%F0%9F%98%8E" }, // 😎
-  { type: "emoji", code: "%F0%9F%8C%9E" }, // 🌞
+  { type: "emoji", code: "%F0%9F%8C%9E" } // 🌞
 
   // Your custom images in the images/ folder
   // { type: "image", src: "images/Boops.jpg" },
